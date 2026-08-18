@@ -6,10 +6,19 @@
     <title>Ledgerline — Spreadsheet Workbench</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- non-blocking font load: page paints immediately with system fallbacks -->
     <link
       href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
     <script>
       // Apply the saved theme before first paint to avoid a flash.
       (function () {
@@ -25,11 +34,47 @@
         root.classList.toggle("dark", theme === "dark");
         root.setAttribute("data-theme", theme);
         root.style.backgroundColor = theme === "dark" ? "#131a16" : "#eaece9";
+        window.__assetErrors = [];
+        window.addEventListener(
+          "error",
+          function (e) {
+            if (e.target && (e.target.tagName === "SCRIPT" || e.target.tagName === "LINK")) {
+              window.__assetErrors.push(e.target.src || e.target.href);
+            }
+          },
+          true
+        );
       })();
     </script>
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Boot watchdog: if React hasn't mounted after 5s, explain why instead of showing a blank page.
+      window.setTimeout(function () {
+        var root = document.getElementById("root");
+        if (!root || root.childElementCount > 0) return;
+        var dark = document.documentElement.classList.contains("dark");
+        var failed = (window.__assetErrors || []).join(", ") || "the JS bundle did not finish loading";
+        root.innerHTML =
+          '<div style="display:flex;min-height:80vh;align-items:center;justify-content:center;padding:24px;font-family:ui-monospace,monospace">' +
+          '<div style="max-width:460px;border:1px solid ' +
+          (dark ? "#2c3a33" : "#c6ccc6") +
+          ";background:" +
+          (dark ? "#1b231f" : "#fcfdfc") +
+          ";border-radius:8px;padding:22px;color:" +
+          (dark ? "#dde5df" : "#20302a") +
+          '">' +
+          '<p style="margin:0 0 8px;font-weight:700;font-family:ui-sans-serif,sans-serif;font-size:16px">Ledgerline could not boot</p>' +
+          '<p style="margin:0 0 12px;font-size:12.5px;line-height:1.6;opacity:.75">Failed to load: ' +
+          failed +
+          ". This usually means the preview served the page from a path the asset URLs don't match.</p>" +
+          '<button onclick="window.location.reload()" style="border:1px solid ' +
+          (dark ? "#2c3a33" : "#c6ccc6") +
+          ";background:transparent;color:inherit;border-radius:6px;padding:6px 12px;font-size:12.5px;cursor:pointer\">Reload</button>" +
+          "</div></div>";
+      }, 5000);
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
