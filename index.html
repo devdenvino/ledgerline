@@ -4,77 +4,205 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Ledgerline — Spreadsheet Workbench</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- non-blocking font load: page paints immediately with system fallbacks -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
-      rel="stylesheet"
-      media="print"
-      onload="this.media='all'"
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Crect x='1' y='1' width='12' height='12' rx='2' fill='%231d6b45'/%3E%3Cpath d='M1 5.4h12M5.4 5.4V13M9.6 5.4V13' stroke='%23e8f2ec' stroke-width='1.1'/%3E%3C/svg%3E"
     />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
+    <style>
+      @keyframes boot-blink {
+        0%,
+        80%,
+        100% {
+          opacity: 0.15;
+        }
+        40% {
+          opacity: 1;
+        }
+      }
+      @keyframes boot-bar {
+        from {
+          transform: translateX(-110%);
+        }
+        to {
+          transform: translateX(320%);
+        }
+      }
+      .boot-dot {
+        animation: boot-blink 1.2s infinite both;
+      }
+      .boot-dot:nth-child(2) {
+        animation-delay: 0.15s;
+      }
+      .boot-dot:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+      .boot-bar {
+        animation: boot-bar 1.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+    </style>
     <script>
-      // Apply the saved theme before first paint to avoid a flash.
+      // Theme (pre-paint) + boot diagnostics + asset self-healing.
       (function () {
         var theme = "light";
         try {
           var stored = localStorage.getItem("ledgerline.theme");
           if (stored === "dark" || stored === "light") theme = stored;
           else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) theme = "dark";
-        } catch (e) {
-          /* ignore */
-        }
-        var root = document.documentElement;
-        root.classList.toggle("dark", theme === "dark");
-        root.setAttribute("data-theme", theme);
-        root.style.backgroundColor = theme === "dark" ? "#131a16" : "#eaece9";
+        } catch (e) {}
+        var dark = theme === "dark";
+        var doc = document.documentElement;
+        doc.classList.toggle("dark", dark);
+        doc.setAttribute("data-theme", theme);
+        doc.style.backgroundColor = dark ? "#131a16" : "#eaece9";
+        doc.style.setProperty("--boot-bg", dark ? "#18211c" : "#eceeeb");
+        doc.style.setProperty("--boot-fg", dark ? "#d7e0da" : "#24352d");
+        doc.style.setProperty("--boot-dim", dark ? "#7d8f85" : "#7b8a80");
+        doc.style.setProperty("--boot-line", dark ? "#2a3830" : "#cfd6cf");
+
         window.__assetErrors = [];
+        window.__bootErrors = [];
+        function rel(u) {
+          try {
+            return String(u).replace(/^\//, "./");
+          } catch (e) {
+            return u;
+          }
+        }
         window.addEventListener(
           "error",
           function (e) {
-            if (e.target && (e.target.tagName === "SCRIPT" || e.target.tagName === "LINK")) {
-              window.__assetErrors.push(e.target.src || e.target.href);
+            var t = e.target;
+            if (t && t.tagName === "SCRIPT") {
+              window.__assetErrors.push(t.src || "script");
+              // If the absolute /assets/… path failed (sub-path serving), retry relative.
+              if (t.type === "module" && t.src && !t.getAttribute("data-retried")) {
+                t.setAttribute("data-retried", "1");
+                try {
+                  import(rel(t.src)).catch(function (er) {
+                    window.__bootErrors.push("module retry failed: " + er);
+                  });
+                } catch (er) {}
+              }
+            } else if (t && t.tagName === "LINK") {
+              window.__assetErrors.push(t.href || "link");
+              if (t.rel === "stylesheet" && t.href && !t.getAttribute("data-retried")) {
+                t.setAttribute("data-retried", "1");
+                var l = document.createElement("link");
+                l.rel = "stylesheet";
+                l.href = rel(t.href);
+                document.head.appendChild(l);
+              }
+            } else if (e.message) {
+              window.__bootErrors.push(e.message);
             }
           },
           true
         );
+        window.addEventListener("unhandledrejection", function (e) {
+          window.__bootErrors.push(String(e.reason));
+        });
       })();
     </script>
+    <script type="module" src="/src/main.tsx"></script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Boot splash: visible instantly, replaced the moment React commits. -->
+      <div
+        id="boot-splash"
+        style="
+          position: fixed;
+          inset: 0;
+          z-index: 9999;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 15px;
+          background: var(--boot-bg, #eceeeb);
+          color: var(--boot-fg, #24352d);
+          font-family: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+        "
+      >
+        <svg width="52" height="52" viewBox="0 0 14 14" fill="none" aria-hidden style="opacity: 0.92">
+          <rect x="1" y="1" width="12" height="12" rx="1" stroke="currentColor" stroke-width="0.9" />
+          <path d="M1 5.4h12M5.4 5.4V13M9.6 5.4V13" stroke="currentColor" stroke-width="0.7" />
+        </svg>
+        <div style="font-size: 21px; font-weight: 700; letter-spacing: -0.02em">Ledgerline</div>
+        <div style="display: flex; gap: 5px" aria-hidden>
+          <span class="boot-dot" style="width: 6px; height: 6px; background: currentColor; border-radius: 1px"></span>
+          <span class="boot-dot" style="width: 6px; height: 6px; background: currentColor; border-radius: 1px"></span>
+          <span class="boot-dot" style="width: 6px; height: 6px; background: currentColor; border-radius: 1px"></span>
+        </div>
+        <div style="position: relative; width: 140px; height: 2px; overflow: hidden; background: var(--boot-line, #cfd6cf); border-radius: 2px">
+          <span class="boot-bar" style="position: absolute; inset: 0; width: 45%; background: currentColor; opacity: 0.65"></span>
+        </div>
+        <div
+          id="boot-status"
+          style="font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--boot-dim, #7b8a80)"
+        >
+          opening workbook
+        </div>
+      </div>
+    </div>
     <script>
-      // Boot watchdog: if React hasn't mounted after 5s, explain why instead of showing a blank page.
-      window.setTimeout(function () {
-        var root = document.getElementById("root");
-        if (!root || root.childElementCount > 0) return;
-        var dark = document.documentElement.classList.contains("dark");
-        var failed = (window.__assetErrors || []).join(", ") || "the JS bundle did not finish loading";
-        root.innerHTML =
-          '<div style="display:flex;min-height:80vh;align-items:center;justify-content:center;padding:24px;font-family:ui-monospace,monospace">' +
-          '<div style="max-width:460px;border:1px solid ' +
-          (dark ? "#2c3a33" : "#c6ccc6") +
-          ";background:" +
-          (dark ? "#1b231f" : "#fcfdfc") +
-          ";border-radius:8px;padding:22px;color:" +
-          (dark ? "#dde5df" : "#20302a") +
-          '">' +
-          '<p style="margin:0 0 8px;font-weight:700;font-family:ui-sans-serif,sans-serif;font-size:16px">Ledgerline could not boot</p>' +
-          '<p style="margin:0 0 12px;font-size:12.5px;line-height:1.6;opacity:.75">Failed to load: ' +
-          failed +
-          ". This usually means the preview served the page from a path the asset URLs don't match.</p>" +
-          '<button onclick="window.location.reload()" style="border:1px solid ' +
-          (dark ? "#2c3a33" : "#c6ccc6") +
-          ";background:transparent;color:inherit;border-radius:6px;padding:6px 12px;font-size:12.5px;cursor:pointer\">Reload</button>" +
-          "</div></div>";
-      }, 5000);
+      // Web fonts via fetch + timeout: never render-blocking, never delays the load event.
+      (function () {
+        var url =
+          "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap";
+        var settled = false;
+        var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        var timer = window.setTimeout(function () {
+          settled = true;
+          if (ctrl) ctrl.abort();
+        }, 2500);
+        try {
+          fetch(url, ctrl ? { signal: ctrl.signal } : {})
+            .then(function (r) {
+              return r.ok ? r.text() : Promise.reject(new Error("fonts " + r.status));
+            })
+            .then(function (css) {
+              if (settled) return;
+              var st = document.createElement("style");
+              st.textContent = css;
+              document.head.appendChild(st);
+            })
+            .catch(function () {})
+            .then(function () {
+              window.clearTimeout(timer);
+            });
+        } catch (e) {
+          window.clearTimeout(timer);
+        }
+      })();
+
+      // Boot watchdog: if React hasn't replaced the splash, explain why.
+      (function () {
+        window.setTimeout(function () {
+          var s = document.getElementById("boot-status");
+          if (s) s.textContent = "still loading — large workbook";
+        }, 2600);
+        window.setTimeout(function () {
+          if (!document.getElementById("boot-splash")) return; // React took over
+          var root = document.getElementById("root");
+          if (!root) return;
+          var dark = document.documentElement.classList.contains("dark");
+          var border = dark ? "#2c3a33" : "#c6ccc6";
+          var bg = dark ? "#1b231f" : "#fcfdfc";
+          var fg = dark ? "#dde5df" : "#20302a";
+          var problems = [].concat(window.__assetErrors || [], window.__bootErrors || []).slice(0, 4);
+          var detail = problems.length ? problems.join(" · ") : "the app bundle never finished loading";
+          root.innerHTML =
+            '<div style="display:flex;min-height:80vh;align-items:center;justify-content:center;padding:24px;font-family:ui-monospace,SFMono-Regular,monospace">' +
+            '<div style="max-width:480px;border:1px solid ' + border + ";background:" + bg + ";border-radius:8px;padding:22px;color:" + fg + '">' +
+            '<p style="margin:0 0 8px;font-weight:700;font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px">Ledgerline could not boot</p>' +
+            '<p style="margin:0 0 6px;font-size:12.5px;line-height:1.6;opacity:.85">The spreadsheet app did not start within 7 seconds.</p>' +
+            '<p style="margin:0 0 14px;font-size:11.5px;line-height:1.6;opacity:.6;word-break:break-all">Diagnostics: ' + detail + "</p>" +
+            '<button onclick="window.location.reload()" style="border:1px solid ' + border +
+            ';background:transparent;color:inherit;border-radius:6px;padding:6px 14px;font-size:12.5px;cursor:pointer">Reload</button>' +
+            "</div></div>";
+        }, 7000);
+      })();
     </script>
-    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
