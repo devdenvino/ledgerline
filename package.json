@@ -1,5 +1,5 @@
 {
-  "name": "sandbox-workspace",
+  "name": "@devdenvino/ledgerline",
   "private": true,
   "type": "module",
   "scripts": {
