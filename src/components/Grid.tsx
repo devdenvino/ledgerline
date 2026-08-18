@@ -239,7 +239,7 @@ export function Grid({ grid }: { grid: Spreadsheet }) {
       className="sheet-scroll h-full w-full select-none overflow-auto bg-surface outline-none"
       style={{
         backgroundImage:
-          "linear-gradient(hsl(150 14% 90% / 0.5) 1px, transparent 1px), linear-gradient(90deg, hsl(150 14% 90% / 0.5) 1px, transparent 1px)",
+          "linear-gradient(hsl(var(--gridline) / 0.5) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--gridline) / 0.5) 1px, transparent 1px)",
         backgroundSize: "24px 24px",
       }}
     >

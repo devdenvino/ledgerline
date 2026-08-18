@@ -1,8 +1,10 @@
 import * as React from "react";
+import { NavLink } from "react-router-dom";
 import { Download, Eraser, Keyboard, MoreVertical, Plus, Redo2, RotateCcw, Search, Undo2, X } from "lucide-react";
 import type { Spreadsheet } from "../hooks/useSpreadsheet";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
+import { ThemeToggleButton } from "../lib/theme";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,9 +33,20 @@ export function Toolbar({ grid, onOpenShortcuts }: { grid: Spreadsheet; onOpenSh
             spreadsheet workbench
           </p>
         </div>
-        <Badge variant="chrome" className="ml-1 hidden lg:inline-flex">
+        <Badge variant="chrome" className="ml-1 hidden xl:inline-flex">
           <span className="h-[5px] w-[5px] rounded-full bg-primary" /> autosave · local
         </Badge>
+        <NavLink
+          to="/component"
+          className="ml-1 hidden items-center gap-1.5 rounded-[5px] border border-chrome-3 bg-chrome-2 px-2.5 py-[5px] font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-chrome-foreground/75 transition-colors duration-150 hover:border-primary/60 hover:text-white sm:inline-flex"
+          title="Open the component documentation page"
+        >
+          <svg width="11" height="11" viewBox="0 0 14 14" fill="none" aria-hidden>
+            <rect x="1" y="1" width="12" height="12" rx="1" stroke="currentColor" strokeWidth="1.4" />
+            <path d="M1 5.4h12M5.4 5.4V13M9.6 5.4V13" stroke="currentColor" strokeWidth="1.1" />
+          </svg>
+          Component
+        </NavLink>
       </div>
 
       <div className="mx-1 h-5 w-px bg-chrome-3/80" />
@@ -83,6 +96,8 @@ export function Toolbar({ grid, onOpenShortcuts }: { grid: Spreadsheet; onOpenSh
       <Button variant="chrome" size="sm" onClick={grid.exportCSV} title="Download this sheet as CSV">
         <Download className="h-3.5 w-3.5" /> CSV
       </Button>
+
+      <ThemeToggleButton variant="chrome" />
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>

@@ -10,6 +10,23 @@
       href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+    <script>
+      // Apply the saved theme before first paint to avoid a flash.
+      (function () {
+        var theme = "light";
+        try {
+          var stored = localStorage.getItem("ledgerline.theme");
+          if (stored === "dark" || stored === "light") theme = stored;
+          else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) theme = "dark";
+        } catch (e) {
+          /* ignore */
+        }
+        var root = document.documentElement;
+        root.classList.toggle("dark", theme === "dark");
+        root.setAttribute("data-theme", theme);
+        root.style.backgroundColor = theme === "dark" ? "#131a16" : "#eaece9";
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

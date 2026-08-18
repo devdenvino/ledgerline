@@ -21,6 +21,7 @@ import {
   shiftFormula,
   toCSV,
   toTSV,
+  type WorkbookFile,
 } from "../lib/sheet";
 import { useToast } from "../components/Toaster";
 
@@ -75,9 +76,20 @@ function colValueNum(col: ColumnDef, v: CellValue | undefined, resolver: (ref: s
   return null;
 }
 
-export function useSpreadsheet() {
+export interface SpreadsheetOptions {
+  /** Initial workbook. Required when `persist` is false. */
+  seed?: WorkbookFile;
+  /** Persist to localStorage. Set false for disposable demo instances. */
+  persist?: boolean;
+}
+
+export function useSpreadsheet(opts: SpreadsheetOptions = {}) {
   const { notify } = useToast();
-  const [initial] = React.useState(loadWorkbook);
+  const persist = opts.persist ?? true;
+  const seedRef = React.useRef(opts.seed);
+  const [initial] = React.useState<WorkbookFile>(() =>
+    persist ? loadWorkbook() : seedRef.current ?? loadWorkbook()
+  );
 
   const [sheets, setSheets] = React.useState<Sheet[]>(initial.sheets);
   const [activeId, setActiveId] = React.useState(initial.activeId);
@@ -525,6 +537,7 @@ export function useSpreadsheet() {
 
   /* -------------------------------- autosave ------------------------------- */
   React.useEffect(() => {
+    if (!persist) return;
     const t = window.setTimeout(() => {
       const ok = saveWorkbook({ v: 1, sheets, activeId, widths });
       if (ok) {
@@ -534,9 +547,13 @@ export function useSpreadsheet() {
       }
     }, 600);
     return () => window.clearTimeout(t);
-  }, [sheets, activeId, widths]);
+  }, [sheets, activeId, widths, persist]);
 
   const flushSave = React.useCallback(() => {
+    if (!persist) {
+      notify("info", "Demo instance", "Persistence is disabled — edits live only in memory");
+      return;
+    }
     const ok = saveWorkbook({ v: 1, sheets, activeId, widths });
     if (ok) {
       setSavedAt(Date.now());
@@ -545,7 +562,7 @@ export function useSpreadsheet() {
     } else {
       notify("error", "Couldn’t save", "Browser storage is unavailable");
     }
-  }, [sheets, activeId, widths, notify]);
+  }, [sheets, activeId, widths, notify, persist]);
 
   /* global shortcuts that work even when focus is outside the grid */
   React.useEffect(() => {

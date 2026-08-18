@@ -101,6 +101,55 @@ const SAMPLE: Array<
   ["CL-1082", "Aeropress XL Bundle", "Brewers", 112, 28.0, 49.95, "In Stock", "2026-05-17", true],
 ];
 
+const DEMO_ROASTERS: Array<[string, string, string, number, number, number, string, string, boolean]> = [
+  ["RB-201", "Hario V60 Starter Kit", "Brewers", 64, 9.8, 19.5, "In Stock", "2026-03-19", true],
+  ["RB-202", "Brewista Gooseneck Kettle 1L", "Kettles", 38, 26.0, 44.0, "In Stock", "2026-04-02", true],
+  ["RB-214", "Clever Dripper L + Filters", "Brewers", 52, 13.5, 26.0, "In Stock", "2026-05-11", true],
+  ["RB-221", "1Zpresso K-Ultra Grinder", "Grinders", 11, 148.0, 209.0, "Low Stock", "2026-02-27", true],
+  ["RB-230", "Fellow Prismo + AeroPress", "Brewers", 3, 39.0, 59.0, "Low Stock", "2026-06-01", false],
+  ["RB-233", "Brewista Ratio Scale", "Accessories", 47, 34.0, 59.0, "In Stock", "2026-04-25", true],
+  ["RB-240", "Melitta Paper #4 ×360", "Filters", 210, 3.4, 8.99, "In Stock", "2026-03-30", true],
+  ["RB-248", "Bialetti Moka Express 6-cup", "Brewers", 0, 21.0, 34.5, "Out of Stock", "2026-02-18", false],
+];
+
+const DEMO_TEA: Array<[string, string, string, number, number, number, string, string, boolean]> = [
+  ["TH-01", "Gaiwan + Cha Hai Set", "Brewers", 84, 11.0, 22.0, "In Stock", "2026-04-05", true],
+  ["TH-02", "Cast Iron Tetsubin 900ml", "Kettles", 29, 55.0, 96.0, "Low Stock", "2026-03-08", true],
+  ["TH-03", "Matcha Whisk Chasen Set", "Accessories", 16, 12.0, 24.0, "In Stock", "2026-07-12", true],
+  ["TH-04", "Glass Teapot w/ Infuser", "Kettles", 12, 18.0, 32.0, "In Stock", "2026-05-28", true],
+  ["TH-05", "Porcelain Gaiwan 150ml", "Brewers", 0, 9.0, 18.0, "Out of Stock", "2026-02-22", false],
+  ["TH-06", "Tea Filter Papers ×200", "Filters", 41, 3.2, 7.5, "In Stock", "2026-04-17", true],
+];
+
+export type DemoKind = "roasters" | "tea" | "empty";
+
+export function makeDemoWorkbook(kind: DemoKind): WorkbookFile {
+  const src = kind === "roasters" ? DEMO_ROASTERS : kind === "tea" ? DEMO_TEA : [];
+  const rows: string[] = [];
+  const cells: Record<string, CellValue> = {};
+  src.forEach((r, i) => {
+    const rowId = `d${i + 1}`;
+    rows.push(rowId);
+    const [sku, product, category, units, cost, price, status, reorder, active] = r;
+    cells[cellKey(rowId, "sku")] = sku;
+    cells[cellKey(rowId, "product")] = product;
+    cells[cellKey(rowId, "category")] = category;
+    cells[cellKey(rowId, "units")] = units;
+    cells[cellKey(rowId, "cost")] = cost;
+    cells[cellKey(rowId, "price")] = price;
+    cells[cellKey(rowId, "status")] = status;
+    cells[cellKey(rowId, "reorder")] = reorder;
+    cells[cellKey(rowId, "active")] = active;
+  });
+  const name = kind === "roasters" ? "Roaster Stock" : kind === "tea" ? "Tea House" : "Blank Sheet";
+  return {
+    v: 1,
+    sheets: [{ id: "demo_1", name, rows, cells }],
+    activeId: "demo_1",
+    widths: Object.fromEntries(COLUMNS.map((c) => [c.id, c.width])),
+  };
+}
+
 export function makeSampleSheet(): Sheet {
   const rows: string[] = [];
   const cells: Record<string, CellValue> = {};

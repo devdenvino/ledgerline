@@ -1,0 +1,16 @@
+export const SHORTCUTS: Array<[string, string[]]> = [
+  ["Move between cells", ["↑", "↓", "←", "→"]],
+  ["Extend selection", ["Shift", "arrows"]],
+  ["Start editing", ["F2", "or type"]],
+  ["Commit + move down", ["Enter"]],
+  ["Commit + move right", ["Tab"]],
+  ["Cancel editing", ["Esc"]],
+  ["Clear cells", ["Del"]],
+  ["Toggle checkbox", ["Space"]],
+  ["Fill range", ["drag", "▪ handle"]],
+  ["Copy / paste", ["Ctrl C", "Ctrl V"]],
+  ["Undo / redo", ["Ctrl Z", "Ctrl Y"]],
+  ["Save now", ["Ctrl S"]],
+  ["Select all", ["Ctrl A"]],
+  ["Jump to a cell", ["A1", "Enter"]],
+];

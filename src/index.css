@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
@@ -42,12 +44,51 @@
   --danger: 9 64% 41%;
   --warning: 36 84% 42%;
   --ring: 152 62% 34%;
+
+  --paper-line: 152 22% 84%;
+  --paper-line-soft: 152 22% 87%;
+  --scroll-thumb: 150 9% 72%;
+  color-scheme: light;
+}
+
+.dark {
+  --background: 160 16% 9.5%;
+  --foreground: 148 14% 89%;
+  --surface: 158 13% 12.5%;
+  --muted: 156 11% 18%;
+  --muted-foreground: 150 8% 60%;
+  --border: 154 10% 26%;
+  --gridline: 154 10% 21%;
+  --primary: 152 50% 42%;
+  --primary-soft: 153 30% 16%;
+  --primary-foreground: 158 35% 7%;
+  --chrome: 162 24% 6%;
+  --chrome-2: 160 19% 9%;
+  --chrome-3: 156 15% 15%;
+  --chrome-foreground: 148 13% 86%;
+  --danger: 8 66% 56%;
+  --warning: 40 88% 56%;
+  --ring: 152 50% 48%;
+
+  --paper-line: 155 14% 14.5%;
+  --paper-line-soft: 155 14% 12%;
+  --scroll-thumb: 154 10% 28%;
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 html,
 body,
 #root {
   height: 100%;
+}
+
+section[id],
+div[id] {
+  scroll-margin-top: 96px;
 }
 
 body {
@@ -57,10 +98,10 @@ body {
   background-color: hsl(var(--background));
   /* ambient graph-paper field */
   background-image:
-    linear-gradient(hsl(152 22% 84% / 0.55) 1px, transparent 1px),
-    linear-gradient(90deg, hsl(152 22% 84% / 0.55) 1px, transparent 1px),
-    linear-gradient(hsl(152 22% 87% / 0.35) 1px, transparent 1px),
-    linear-gradient(90deg, hsl(152 22% 87% / 0.35) 1px, transparent 1px);
+    linear-gradient(hsl(var(--paper-line) / 0.6) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--paper-line) / 0.6) 1px, transparent 1px),
+    linear-gradient(hsl(var(--paper-line-soft) / 0.4) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--paper-line-soft) / 0.4) 1px, transparent 1px);
   background-size:
     120px 120px,
     120px 120px,
@@ -70,25 +111,25 @@ body {
 }
 
 ::selection {
-  background: hsl(var(--primary) / 0.22);
+  background: hsl(var(--primary) / 0.25);
 }
 
 /* slim, tinted scrollbars for the sheet viewport */
 .sheet-scroll {
   scrollbar-width: thin;
-  scrollbar-color: hsl(150 9% 72%) transparent;
+  scrollbar-color: hsl(var(--scroll-thumb)) transparent;
 }
 .sheet-scroll::-webkit-scrollbar {
   width: 11px;
   height: 11px;
 }
 .sheet-scroll::-webkit-scrollbar-thumb {
-  background: hsl(150 9% 74%);
+  background: hsl(var(--scroll-thumb));
   border: 3px solid hsl(var(--muted));
   border-radius: 8px;
 }
 .sheet-scroll::-webkit-scrollbar-thumb:hover {
-  background: hsl(151 12% 62%);
+  background: hsl(var(--primary) / 0.55);
 }
 .sheet-scroll::-webkit-scrollbar-corner {
   background: hsl(var(--muted));
@@ -171,4 +212,47 @@ kbd {
 }
 .overlay-in {
   animation: overlay-in 0.18s ease-out both;
+}
+
+/* docs page: scrolling keyboard ticker */
+@keyframes ticker-x {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.ticker-track {
+  animation: ticker-x 36s linear infinite;
+}
+.ticker-mask:hover .ticker-track {
+  animation-play-state: paused;
+}
+
+/* docs page: scroll reveals */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 0.8, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 0.8, 0.36, 1);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
 }
