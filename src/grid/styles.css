@@ -1,0 +1,603 @@
+/*
+ * Ledgerline sheet. Colours come from the app's shadcn variables (--card, --border, --primary…), which
+ * must hold complete colours. Set a --ll-* variable to override one of them.
+ */
+@layer components {
+  .ll-sheet,
+  .ll-active,
+  .ll-pop {
+    --_bg: var(--ll-background, var(--card, #fff));
+    --_fg: var(--ll-foreground, var(--card-foreground, #18181b));
+    --_head: var(--ll-header, var(--muted, #f4f4f5));
+    --_dim: var(--ll-muted-foreground, var(--muted-foreground, #71717a));
+    --_line: var(--ll-border, var(--border, #e4e4e7));
+    --_accent: var(--ll-accent, var(--primary, #18181b));
+    /* Mixed into the background, not see-through: frozen cells cover the ones that scroll under them. */
+    --_tint: color-mix(in srgb, var(--_accent) 10%, var(--_bg));
+    --_tick: color-mix(in srgb, var(--_accent) 5%, var(--_bg));
+    --_bad: var(--destructive, #dc2626);
+  }
+  .ll-sheet {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    color: var(--_fg);
+    background: var(--_bg);
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+
+  .ll-bar {
+    display: flex;
+    align-items: center;
+    height: 2rem;
+    border-bottom: 1px solid var(--_line);
+  }
+  .ll-name {
+    width: 5rem;
+    height: 100%;
+    padding: 0 0.5rem;
+    border: 0;
+    border-right: 1px solid var(--_line);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  .ll-name:focus-visible {
+    outline: 2px solid var(--_accent);
+    outline-offset: -2px;
+  }
+  .ll-name[aria-invalid] {
+    outline: 2px solid var(--_bad);
+    outline-offset: -2px;
+  }
+  .ll-value {
+    flex: 1;
+    min-width: 0;
+    padding: 0 0.75rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ll-scroll {
+    position: relative;
+    overflow: auto;
+    overscroll-behavior-x: contain;
+    max-height: clamp(20rem, calc(100dvh - 14rem), 80rem);
+    outline: none;
+    user-select: none;
+  }
+
+  .ll-head {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    display: flex;
+  }
+  .ll-corner,
+  .ll-th {
+    position: relative;
+    flex: none;
+    box-sizing: border-box;
+    border-right: 1px solid var(--_line);
+    border-bottom: 1px solid var(--_line);
+    background: var(--_head);
+    color: var(--_dim);
+  }
+  .ll-corner {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .ll-th[data-frozen] {
+    position: sticky;
+    z-index: 1;
+  }
+  .ll-th[data-on] {
+    background: color-mix(in srgb, var(--_accent) 14%, var(--_head));
+    color: var(--_fg);
+  }
+  .ll-letter {
+    display: grid;
+    place-items: center;
+    font-size: 0.6875rem;
+    cursor: pointer;
+  }
+  .ll-label {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    width: 100%;
+    height: 29px;
+    padding: 0 0.5rem;
+    border: 0;
+    background: transparent;
+    color: var(--_fg);
+    font: inherit;
+    font-weight: 500;
+    text-align: left;
+  }
+  button.ll-label:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .ll-label > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ll-label > svg {
+    flex: none;
+  }
+  .ll-th:has(.ll-menu) .ll-label {
+    padding-right: 1.75rem;
+  }
+  .ll-menu,
+  .ll-caret {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: var(--_dim);
+    cursor: pointer;
+  }
+  .ll-menu {
+    position: absolute;
+    right: 5px;
+    bottom: 4px;
+  }
+  .ll-menu:hover,
+  .ll-menu[aria-expanded="true"],
+  .ll-caret:hover {
+    background: color-mix(in srgb, var(--_fg) 12%, transparent);
+    color: var(--_fg);
+  }
+  .ll-menu[data-filtered] {
+    color: var(--_accent);
+  }
+  .ll-caret {
+    flex: none;
+    margin: 0 -0.25rem 0 auto;
+    opacity: 0;
+  }
+  .ll-row:hover .ll-caret,
+  .ll-cell[data-active] .ll-caret {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .ll-caret {
+      opacity: 1;
+    }
+  }
+  .ll-resize {
+    position: absolute;
+    top: 0;
+    right: -3px;
+    z-index: 1;
+    width: 6px;
+    height: 100%;
+    cursor: col-resize;
+  }
+  .ll-resize:hover {
+    background: var(--_accent);
+  }
+
+  .ll-body {
+    position: relative;
+  }
+  .ll-row {
+    position: absolute;
+    left: 0;
+    display: flex;
+    width: 100%;
+    contain: layout style;
+  }
+  .ll-num,
+  .ll-cell {
+    flex: none;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    border-right: 1px solid var(--_line);
+    border-bottom: 1px solid var(--_line);
+  }
+  .ll-num {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    justify-content: space-between;
+    padding: 0 0.5rem;
+    background: var(--_head);
+    color: var(--_dim);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .ll-num > span {
+    margin-left: auto;
+  }
+  .ll-num[data-on] {
+    background: color-mix(in srgb, var(--_accent) 14%, var(--_head));
+    color: var(--_fg);
+  }
+  .ll-check {
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    accent-color: var(--_accent);
+    cursor: pointer;
+  }
+  .ll-cell {
+    position: relative;
+    gap: 0.375rem;
+    padding: 0 0.5rem;
+    overflow: hidden;
+    background: var(--_bg);
+    white-space: nowrap;
+    cursor: cell;
+  }
+  .ll-cell[data-frozen] {
+    position: sticky;
+    z-index: 1;
+  }
+  .ll-cell[data-edge],
+  .ll-th[data-edge] {
+    border-right-color: var(--_dim);
+  }
+  .ll-cell[data-align="right"] {
+    justify-content: flex-end;
+    font-variant-numeric: tabular-nums;
+  }
+  .ll-cell[data-align="center"] {
+    justify-content: center;
+  }
+  .ll-cell[data-opens] .ll-text {
+    font-weight: 500;
+  }
+  .ll-cell[data-widget] {
+    padding: 0 0.25rem;
+  }
+  .ll-cell[data-widget] button {
+    max-height: 26px;
+  }
+  .ll-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ll-row[data-checked] .ll-cell {
+    background: var(--_tick);
+  }
+  .ll-row .ll-cell[aria-selected="true"] {
+    background: var(--_tint);
+  }
+  .ll-cell[data-saving] {
+    color: var(--_dim);
+    font-style: italic;
+  }
+  /* The active cell stays marked, quietly, while the focus is elsewhere. */
+  .ll-row .ll-cell[data-active] {
+    background: var(--_bg);
+    box-shadow: inset 0 0 0 1px var(--_dim);
+  }
+  .ll-scroll:focus .ll-cell[data-active],
+  .ll-scroll:focus-within .ll-cell[data-active] {
+    box-shadow: inset 0 0 0 2px var(--_accent);
+  }
+
+  .ll-empty {
+    position: sticky;
+    left: 0;
+    padding: 3rem 1rem;
+    color: var(--_dim);
+    text-align: center;
+  }
+
+  .ll-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    min-height: 2rem;
+    padding: 0.125rem 0.75rem;
+    border-top: 1px solid var(--_line);
+    color: var(--_dim);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .ll-hint {
+    flex: 1;
+  }
+  .ll-hint [data-bad] {
+    color: var(--_bad);
+  }
+  .ll-stats {
+    color: var(--_fg);
+  }
+  .ll-button {
+    padding: 0.125rem 0.375rem;
+    border: 0;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .ll-button:hover {
+    background: var(--_head);
+    color: var(--_fg);
+  }
+  .ll-button:focus-visible {
+    outline: 2px solid var(--_accent);
+  }
+  .ll-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .ll-keys {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    gap: 0.25rem 2rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem 0.75rem;
+    border-top: 1px solid var(--_line);
+    font-size: 0.75rem;
+  }
+  .ll-keys > div {
+    display: flex;
+    gap: 0.75rem;
+  }
+  .ll-keys dt {
+    flex: none;
+    width: 8.5rem;
+    font-weight: 500;
+  }
+  .ll-keys dd {
+    margin: 0;
+    color: var(--_dim);
+  }
+
+  /* Popups hang from the page body, so the sheet cannot clip them. */
+  .ll-pop {
+    position: fixed;
+    z-index: 60;
+    box-sizing: border-box;
+    border: 1px solid var(--_line);
+    border-radius: 0.375rem;
+    background: var(--_bg);
+    color: var(--_fg);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  .ll-pop-text {
+    border: 0;
+    border-radius: 0;
+  }
+  .ll-pop-list {
+    width: min(22rem, calc(100vw - 1rem));
+  }
+  .ll-pop-menu {
+    width: 16rem;
+  }
+  .ll-edit {
+    box-sizing: border-box;
+    width: 100%;
+    height: 30px;
+    padding: 0 0.5rem;
+    border: 0;
+    outline: 2px solid var(--_accent);
+    outline-offset: -2px;
+    background: var(--_bg);
+    color: inherit;
+    font: inherit;
+  }
+  .ll-edit[aria-invalid] {
+    outline-color: var(--_bad);
+  }
+  .ll-problem {
+    padding: 0.375rem 0.5rem;
+    color: var(--_bad);
+  }
+  .ll-pop-title {
+    padding: 0.5rem 0.625rem 0;
+    overflow: hidden;
+    color: var(--_dim);
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ll-search {
+    box-sizing: border-box;
+    display: block;
+    width: calc(100% - 1rem);
+    height: 1.875rem;
+    margin: 0.5rem;
+    padding: 0 0.5rem;
+    border: 1px solid var(--_line);
+    border-radius: 0.25rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+  .ll-search:focus-visible {
+    outline: 2px solid var(--_accent);
+    outline-offset: -1px;
+  }
+  .ll-options,
+  .ll-values {
+    max-height: 17rem;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0 0.25rem 0.25rem;
+  }
+  .ll-options[aria-busy="true"] {
+    opacity: 0.55;
+  }
+  .ll-group {
+    padding: 0.375rem 0.375rem 0.25rem;
+    color: var(--_dim);
+    font-size: 0.75rem;
+  }
+  .ll-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem;
+    border-radius: 0.25rem;
+    cursor: pointer;
+  }
+  .ll-option:hover {
+    background: var(--_head);
+  }
+  .ll-option[aria-selected="true"] {
+    background: var(--_tint);
+    box-shadow: inset 0 0 0 1px var(--_accent);
+  }
+  .ll-option-text {
+    display: grid;
+    flex: 1;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+  .ll-option-text > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ll-option-text > small {
+    color: var(--_dim);
+    font-size: 0.75rem;
+  }
+  .ll-option[data-current] .ll-option-text > span::after {
+    content: " (current)";
+    color: var(--_dim);
+  }
+  .ll-badge {
+    flex: none;
+    color: var(--_dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .ll-note {
+    padding: 0.375rem 0.625rem 0.5rem;
+    color: var(--_dim);
+    font-size: 0.75rem;
+  }
+  .ll-menu-sorts {
+    padding: 0.25rem;
+    border-bottom: 1px solid var(--_line);
+  }
+  .ll-menu-sorts:last-child {
+    border-bottom: 0;
+  }
+  .ll-item {
+    display: block;
+    width: 100%;
+    padding: 0.375rem;
+    border: 0;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .ll-item:hover {
+    background: var(--_head);
+  }
+  .ll-item:focus-visible,
+  .ll-primary:focus-visible {
+    outline: 2px solid var(--_accent);
+  }
+  .ll-item[aria-pressed="true"] {
+    font-weight: 600;
+  }
+  .ll-value-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.375rem;
+    border-radius: 0.25rem;
+    cursor: pointer;
+  }
+  .ll-value-row:hover,
+  .ll-value-row:focus-within {
+    background: var(--_head);
+  }
+  .ll-value-row > span {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ll-value-row > small {
+    color: var(--_dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .ll-value-row > input {
+    flex: none;
+  }
+  .ll-menu-foot {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem;
+    border-top: 1px solid var(--_line);
+  }
+  .ll-primary {
+    padding: 0.25rem 0.75rem;
+    border: 0;
+    border-radius: 0.25rem;
+    background: var(--_accent);
+    color: var(--ll-accent-foreground, var(--primary-foreground, #fff));
+    font: inherit;
+    cursor: pointer;
+  }
+  .ll-primary:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .ll-active {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+  }
+  .ll-chip {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    max-width: 20rem;
+    height: 1.5rem;
+    padding: 0 0.5rem;
+    border: 1px solid var(--_line);
+    border-radius: 0.25rem;
+    background: var(--_tint);
+    color: var(--_fg);
+    font: inherit;
+    cursor: pointer;
+  }
+  .ll-chip:hover {
+    border-color: var(--_accent);
+  }
+  .ll-chip:focus-visible {
+    outline: 2px solid var(--_accent);
+  }
+  .ll-chip > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ll-chip > svg {
+    flex: none;
+  }
+}

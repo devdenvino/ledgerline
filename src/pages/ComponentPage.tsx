@@ -187,6 +187,17 @@ function Masthead() {
           >
             Component
           </NavLink>
+          <NavLink
+            to="/sheet"
+            className={({ isActive }) =>
+              cn(
+                "rounded-[5px] px-2.5 py-[5px] font-mono text-[11px] font-medium uppercase tracking-[0.12em] transition-colors duration-150",
+                isActive ? "bg-primary-soft text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              )
+            }
+          >
+            Long lists
+          </NavLink>
         </nav>
         <div className="flex-1" />
         <ThemeToggleButton />

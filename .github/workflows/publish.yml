@@ -1,0 +1,34 @@
+name: Publish
+
+# Push a tag like v0.1.0 (it must match package.json) to publish to npm.
+# Uses npm trusted publishing (OIDC): no token is stored. Configure the trusted publisher on npmjs.com
+# for this repository and workflow file once the package exists.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - run: npm ci
+      - name: Tag matches package.json
+        run: test "v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Scan for secrets and internal names
+        env:
+          SCAN_DENY: ${{ vars.SCAN_DENY }}
+        run: node scripts/scan.mjs
+      - run: npm publish --access public

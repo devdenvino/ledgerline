@@ -32,12 +32,12 @@ jobs:
 
       # --base=./ emits relative asset URLs so the site works under /<repo>/
       - name: Build
-        run: npx vite build --base=./
+        run: npx vite build --base=./ --outDir site
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: site
 
   deploy:
     needs: build

@@ -5,6 +5,7 @@ import { ThemeProvider } from "./lib/theme";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Workbench } from "./pages/Workbench";
 import { ComponentPage } from "./pages/ComponentPage";
+import { SheetPage } from "./pages/SheetPage";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -24,6 +25,7 @@ export default function App() {
             <Routes>
               <Route path="/" element={<Workbench />} />
               <Route path="/component" element={<ComponentPage />} />
+              <Route path="/sheet" element={<SheetPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </ToastProvider>

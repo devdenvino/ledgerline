@@ -60,15 +60,8 @@ export const COLUMNS: ColumnDef[] = [
   { id: "active", label: "Active", type: "boolean", width: 72, align: "center" },
 ];
 
-export const colLetter = (i: number): string => {
-  let n = i;
-  let s = "";
-  do {
-    s = String.fromCharCode(65 + (n % 26)) + s;
-    n = Math.floor(n / 26) - 1;
-  } while (n >= 0);
-  return s;
-};
+import { colLetter } from "../grid/model";
+export { colLetter };
 
 export const defaultAlign = (t: ColType) =>
   t === "number" || t === "currency" || t === "percent" || t === "formula"
