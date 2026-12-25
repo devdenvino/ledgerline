@@ -6,7 +6,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/devdenvino-ai/ledgerline.git"
+    "url": "git+https://github.com/devdenvino/ledgerline.git"
   },
   "sideEffects": [
     "*.css"
